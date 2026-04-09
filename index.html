@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Database Architect</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+    
+    <!-- Prism.js for syntax highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Input Panel -->
+        <aside class="sidebar">
+            <header>
+                <div class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                    <h1>DB Architect</h1>
+                </div>
+                <p class="subtitle">AI-Powered Schema Generator</p>
+            </header>
+
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="apiKey">Gemini API Key</label>
+                    <input type="password" id="apiKey" placeholder="AIzaSy..." />
+                    <small>Required to interact with the AI model</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="modelSelect">AI Model</label>
+                    <select id="modelSelect">
+                        <option value="gemini-2.0-flash" selected>Gemini 2.0 Flash (Stable Capacity)</option>
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                        <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="dbDialect">Database Dialect</label>
+                    <select id="dbDialect">
+                        <option value="PostgreSQL">PostgreSQL</option>
+                        <option value="MySQL">MySQL</option>
+                        <option value="SQLite">SQLite</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="dalLanguage">DAL Target</label>
+                    <select id="dalLanguage">
+                        <option value="Node.js (Prisma)">Node.js (Prisma)</option>
+                        <option value="Python (SQLAlchemy)">Python (SQLAlchemy)</option>
+                        <option value="Java (JPA/Hibernate)">Java (JPA/Hibernate)</option>
+                    </select>
+                </div>
+
+                <div class="form-group requirements-group">
+                    <label for="requirements">Business Requirements</label>
+                    <textarea id="requirements" placeholder="E.g., I need a blogging platform with users, posts, and comments. Users can have multiple roles..."></textarea>
+                </div>
+
+                <button id="generateBtn" class="primary-btn">
+                    <span class="btn-text">Generate Systems</span>
+                    <div class="spinner" id="btnSpinner"></div>
+                </button>
+            </div>
+            
+            <div id="statusMessage" class="status-message"></div>
+        </aside>
+
+        <!-- Main Content / Outputs -->
+        <main class="content">
+            <nav class="tabs">
+                <button class="tab-btn active" data-target="diagram-tab">ER Diagram</button>
+                <button class="tab-btn" data-target="sql-tab">SQL Schema</button>
+                <button class="tab-btn" data-target="migrations-tab">Migrations</button>
+                <button class="tab-btn" data-target="dal-tab">DAL Code</button>
+            </nav>
+
+            <div class="tab-content">
+                <!-- Diagram Tab -->
+                <div id="diagram-tab" class="tab-pane active">
+                    <div class="panel-header">
+                        <h2>Entity Relationship Diagram</h2>
+                        <button class="icon-btn" id="downloadSvg" title="Download SVG">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        </button>
+                    </div>
+                    <div class="diagram-container" id="mermaidDiagram">
+                        <div class="placeholder">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                            <p>Awaiting requirements to generate diagram</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SQL Tab -->
+                <div id="sql-tab" class="tab-pane">
+                    <div class="panel-header">
+                        <h2>Database Schema & Indexes</h2>
+                        <button class="icon-btn copy-btn" data-clipboard-target="#sqlCode">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        </button>
+                    </div>
+                    <div class="code-container">
+                        <pre><code class="language-sql" id="sqlCode">-- Awaiting generation...</code></pre>
+                    </div>
+                </div>
+
+                <!-- Migrations Tab -->
+                <div id="migrations-tab" class="tab-pane">
+                    <div class="panel-header">
+                        <h2>Migration Scripts</h2>
+                        <button class="icon-btn copy-btn" data-clipboard-target="#migrationsCode">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        </button>
+                    </div>
+                    <div class="code-container">
+                        <pre><code class="language-sql" id="migrationsCode">-- Awaiting generation...</code></pre>
+                    </div>
+                </div>
+
+                <!-- DAL Tab -->
+                <div id="dal-tab" class="tab-pane">
+                    <div class="panel-header">
+                        <h2>Data Access Layer Models</h2>
+                        <button class="icon-btn copy-btn" data-clipboard-target="#dalCode">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        </button>
+                    </div>
+                    <div class="code-container">
+                        <pre><code class="language-javascript" id="dalCode">// Awaiting generation...</code></pre>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js"></script>
+    
+    <!-- Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
